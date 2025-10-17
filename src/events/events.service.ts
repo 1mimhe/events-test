@@ -191,11 +191,37 @@ export class EventsService {
     const event = await this.eventRepository.findOne({ where: { id } });
     
     if (!event) {
-      throw new NotFoundException(`Event with ID ${id} not found`);
+      throw new NotFoundException(`Event with ID ${id} not found.`);
     }
 
     Object.assign(event, updateEventDto);
     return this.eventRepository.save(event);
+  }
+
+ async delete(id: string): Promise<void> {
+    const result = await this.eventRepository.softDelete(id);
+    
+    if (result.affected === 0) {
+      throw new NotFoundException(`Event with ID ${id} not found.`);
+    }
+  }
+
+  async deleteByStartTime(startTime: string): Promise<number> {
+    const targetTime = new Date(startTime);
+    
+    const events = await this.eventRepository.find({
+      where: {
+        startTime: targetTime,
+      },
+    });
+    console.log(events);
+
+    if (events.length === 0) {
+      throw new NotFoundException('No events found with the specified start time.');
+    }
+
+    await this.eventRepository.softRemove(events);
+    return events.length;
   }
 
   // Helper method

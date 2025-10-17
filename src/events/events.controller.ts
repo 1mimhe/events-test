@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Query } from '@nestjs/common';
 import { CreateEventDto } from './dto/create-event.dto';
 import { EventsService } from './events.service';
 import { ApiOperation } from '@nestjs/swagger';
@@ -42,6 +42,33 @@ export class EventsController {
       success: true,
       message: 'Event updated successfully.',
       data: event,
+    };
+  }
+
+  @ApiOperation({
+    summary: 'Delete an event by ID',
+  })
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  async delete(@Param('id') id: string) {
+    await this.eventsService.delete(id);
+    return {
+      success: true,
+      message: 'Event deleted successfully.',
+    };
+  }
+
+    @ApiOperation({
+    summary: 'Delete multiple events by start time',
+  })
+  @Delete()
+  @HttpCode(HttpStatus.OK)
+  async deleteByStartTime(@Query('startTime') startTime: string) {
+    const count = await this.eventsService.deleteByStartTime(startTime);
+    return {
+      success: true,
+      message: `${count} event(s) deleted successfully.`,
+      deletedCount: count,
     };
   }
 
