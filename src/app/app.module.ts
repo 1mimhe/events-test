@@ -2,6 +2,7 @@ import { Module, ValidationPipe } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_PIPE } from '@nestjs/core';
+import { EventsModule } from 'src/events/events.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { APP_PIPE } from '@nestjs/core';
         };
       },
     }),
+    EventsModule
   ],
   providers: [
     {
