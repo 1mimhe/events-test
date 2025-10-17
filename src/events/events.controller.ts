@@ -1,9 +1,10 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query } from '@nestjs/common';
 import { CreateEventDto } from './dto/create-event.dto';
 import { EventsService } from './events.service';
 import { ApiOperation } from '@nestjs/swagger';
 import { QueryDateDto } from './dto/query-date.dto';
 import { SearchEventDto } from './dto/search-event.dto';
+import { UpdateEventDto } from './dto/update-event.dto';
 
 @Controller('events')
 export class EventsController {
@@ -22,6 +23,24 @@ export class EventsController {
       message: event.hasConflict 
         ? 'Event created but has conflicts with existing events.'
         : 'Event created successfully.',
+      data: event,
+    };
+  }
+
+  @ApiOperation({
+    summary: 'Update an event',
+    description: 'It just updates title/description.'
+  })
+  @Patch(':id')
+  @HttpCode(HttpStatus.OK)
+  async update(
+    @Param('id') id: string,
+    @Body() updateEventDto: UpdateEventDto,
+  ) {
+    const event = await this.eventsService.update(id, updateEventDto);
+    return {
+      success: true,
+      message: 'Event updated successfully.',
       data: event,
     };
   }
