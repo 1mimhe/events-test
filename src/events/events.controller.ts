@@ -2,6 +2,7 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query } from '@nestj
 import { CreateEventDto } from './dto/create-event.dto';
 import { EventsService } from './events.service';
 import { ApiOperation } from '@nestjs/swagger';
+import { QueryDateDto } from './dto/query-date.dto';
 
 @Controller('events')
 export class EventsController {
@@ -23,6 +24,20 @@ export class EventsController {
       data: event,
     };
   }
+
+  @ApiOperation({
+    summary: 'Get events for a specific day'
+  })
+  @Get('list')
+  async findByDate(@Query() queryDateDto: QueryDateDto) {
+    const events = await this.eventsService.findByDate(queryDateDto.date);
+    return {
+      success: true,
+      count: events.length,
+      data: events,
+    };
+  }
+
 
   @ApiOperation({
     summary: 'Get all events'

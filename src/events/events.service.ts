@@ -59,6 +59,35 @@ export class EventsService {
     });
   }
 
+  async findByDate(date: string): Promise<Event[]> {
+    const targetDate = new Date(date);
+    const startOfDay = new Date(targetDate);
+    startOfDay.setHours(0, 0, 0, 0);
+  
+    const endOfDay = new Date(targetDate);
+    endOfDay.setHours(23, 59, 59, 999);
+
+    const events = await this.eventRepository.find({
+      where: [
+        {
+          startTime: Between(startOfDay, endOfDay),
+        },
+        {
+          endTime: Between(startOfDay, endOfDay),
+        },
+        {
+          startTime: LessThanOrEqual(startOfDay),
+          endTime: MoreThanOrEqual(endOfDay),
+        },
+      ],
+      order: {
+        startTime: 'ASC',
+      },
+    });
+
+    return this.sortEvents(events);
+  }
+
   // Helper method
   private async findConflictingEvents(event: Event): Promise<Event[]> {
     const allEvents = await this.eventRepository.find({
@@ -96,4 +125,14 @@ export class EventsService {
   ): boolean {
     return start1 < end2 && start2 < end1;
   }
+
+  // Sort events by date
+  private sortEvents(events: Event[]): Event[] {
+    return events.sort((a, b) => {
+      const dateCompare = a.startTime.getTime() - b.startTime.getTime();
+      if (dateCompare !== 0) return dateCompare;
+      return a.startTime.getTime() - b.startTime.getTime();
+    });
+  }
+
 }
