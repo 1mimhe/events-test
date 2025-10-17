@@ -153,6 +153,24 @@ export class EventsService {
     return this.sortEvents(events);
   }
 
+  async findConflictsForDate(date: string): Promise<Event[]> {
+    const events = await this.findByDate(date);
+    const conflictingEvents: Event[] = [];
+
+    for (let i = 0; i < events.length; i++) {
+      const conflicts = await this.findConflictingEvents(events[i]);
+      if (conflicts.length > 0) {
+        const eventWithConflict = { ...events[i] };
+        eventWithConflict.hasConflict = true;
+        eventWithConflict.conflictingEvents = conflicts;
+        conflictingEvents.push(eventWithConflict);
+      }
+    }
+
+    return conflictingEvents;
+  }
+
+
   async search(keyword: string): Promise<Event[]> {
     const events = await this.eventRepository.find({
       where: [

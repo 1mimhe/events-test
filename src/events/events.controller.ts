@@ -79,6 +79,21 @@ export class EventsController {
   }
 
   @ApiOperation({
+    summary: 'Get conflicting events for a specific date'
+  })
+  @Get('conflicts')
+  async findConflicts(@Query() queryDateDto: QueryDateDto) {
+    const conflicts = await this.eventsService.findConflictsForDate(
+      queryDateDto.date,
+    );
+    return {
+      success: true,
+      count: conflicts.length,
+      data: conflicts,
+    };
+  }
+
+  @ApiOperation({
     summary: 'Get all events'
   })
   @Get()
