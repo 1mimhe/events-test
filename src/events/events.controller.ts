@@ -3,6 +3,7 @@ import { CreateEventDto } from './dto/create-event.dto';
 import { EventsService } from './events.service';
 import { ApiOperation } from '@nestjs/swagger';
 import { QueryDateDto } from './dto/query-date.dto';
+import { SearchEventDto } from './dto/search-event.dto';
 
 @Controller('events')
 export class EventsController {
@@ -57,6 +58,19 @@ export class EventsController {
   @Get('month')
   async findByMonth(@Query() queryDateDto: QueryDateDto) {
     const events = await this.eventsService.findByMonth(queryDateDto.date);
+    return {
+      success: true,
+      count: events.length,
+      data: events,
+    };
+  }
+
+  @ApiOperation({
+    summary: 'Search events by keyword'
+  })
+  @Get('search')
+  async search(@Query() searchEventDto: SearchEventDto) {
+    const events = await this.eventsService.search(searchEventDto.keyword);
     return {
       success: true,
       count: events.length,

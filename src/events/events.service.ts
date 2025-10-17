@@ -3,7 +3,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Between, LessThanOrEqual, MoreThanOrEqual, Repository } from 'typeorm';
+import { Between, ILike, LessThanOrEqual, MoreThanOrEqual, Repository } from 'typeorm';
 import { Event } from './entities/event.entity';
 import { CreateEventDto } from './dto/create-event.dto';
 
@@ -144,6 +144,20 @@ export class EventsService {
           startTime: LessThanOrEqual(startOfMonth),
           endTime: MoreThanOrEqual(endOfMonth),
         },
+      ],
+      order: {
+        startTime: 'ASC',
+      },
+    });
+
+    return this.sortEvents(events);
+  }
+
+  async search(keyword: string): Promise<Event[]> {
+    const events = await this.eventRepository.find({
+      where: [
+        { title: ILike(`%${keyword}%`) },
+        { description: ILike(`%${keyword}%`) },
       ],
       order: {
         startTime: 'ASC',
