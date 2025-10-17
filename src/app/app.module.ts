@@ -7,7 +7,7 @@ import { APP_PIPE } from '@nestjs/core';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: `.env.${process.env.NODE_ENV}`,
+      envFilePath: `.env`,
     }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
@@ -16,9 +16,9 @@ import { APP_PIPE } from '@nestjs/core';
           type: process.env.NODE_ENV === 'test' ? 'sqlite' : 'postgres',
           host: config.get('DB_HOST', 'localhost'),
           port: config.get<number>('DB_PORT', 5432),
-          username: config.getOrThrow<string>('DB_USERNAME'),
-          password: config.getOrThrow<string>('DB_PASSWORD'),
-          database: config.getOrThrow<string>('DB_NAME'),
+          username: config.get<string>('DB_USERNAME', 'postgres'),
+          password: config.get<string>('DB_PASSWORD', 'postgres'),
+          database: config.get<string>('DB_NAME', 'calendar_db'),
           autoLoadEntities: true,
           synchronize: process.env.NODE_ENV !== 'production',
         };
