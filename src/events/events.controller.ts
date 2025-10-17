@@ -38,6 +38,31 @@ export class EventsController {
     };
   }
 
+  @ApiOperation({
+    summary: 'Get events for a week containing the given date'
+  })
+  @Get('week')
+  async findByWeek(@Query() queryDateDto: QueryDateDto) {
+    const events = await this.eventsService.findByWeek(queryDateDto.date);
+    return {
+      success: true,
+      count: events.length,
+      data: events,
+    };
+  }
+
+  @ApiOperation({
+    summary: 'Get events for a month'
+  })
+  @Get('month')
+  async findByMonth(@Query() queryDateDto: QueryDateDto) {
+    const events = await this.eventsService.findByMonth(queryDateDto.date);
+    return {
+      success: true,
+      count: events.length,
+      data: events,
+    };
+  }
 
   @ApiOperation({
     summary: 'Get all events'

@@ -88,6 +88,71 @@ export class EventsService {
     return this.sortEvents(events);
   }
 
+  async findByWeek(date: string): Promise<Event[]> {
+    const targetDate = new Date(date);
+    
+    // Find the Saturday (first day of week) of the week containing this date
+    const dayOfWeek = targetDate.getDay();
+    const diff = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    
+    const saturday = new Date(targetDate);
+    saturday.setDate(targetDate.getDate() + diff);
+    saturday.setHours(0, 0, 0, 0);
+    
+    const friday = new Date(saturday);
+    friday.setDate(saturday.getDate() + 6);
+    friday.setHours(23, 59, 59, 999);
+
+    const events = await this.eventRepository.find({
+      where: [
+        {
+          startTime: Between(saturday, friday),
+        },
+        {
+          endTime: Between(saturday, friday),
+        },
+        {
+          startTime: LessThanOrEqual(saturday),
+          endTime: MoreThanOrEqual(friday),
+        },
+      ],
+      order: {
+        startTime: 'ASC',
+      },
+    });
+
+    return this.sortEvents(events);
+  }
+
+  async findByMonth(date: string): Promise<Event[]> {
+    const targetDate = new Date(date);
+    const year = targetDate.getFullYear();
+    const month = targetDate.getMonth();
+
+    const startOfMonth = new Date(year, month, 1, 0, 0, 0, 0);
+    const endOfMonth = new Date(year, month + 1, 0, 23, 59, 59, 999);
+
+    const events = await this.eventRepository.find({
+      where: [
+        {
+          startTime: Between(startOfMonth, endOfMonth),
+        },
+        {
+          endTime: Between(startOfMonth, endOfMonth),
+        },
+        {
+          startTime: LessThanOrEqual(startOfMonth),
+          endTime: MoreThanOrEqual(endOfMonth),
+        },
+      ],
+      order: {
+        startTime: 'ASC',
+      },
+    });
+
+    return this.sortEvents(events);
+  }
+
   // Helper method
   private async findConflictingEvents(event: Event): Promise<Event[]> {
     const allEvents = await this.eventRepository.find({
