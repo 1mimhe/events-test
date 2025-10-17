@@ -51,6 +51,14 @@ export class EventsService {
     return savedEvent;
   }
 
+  async findAll(): Promise<Event[]> {
+    return this.eventRepository.find({
+      order: {
+        startTime: 'ASC',
+      },
+    });
+  }
+
   // Helper method
   private async findConflictingEvents(event: Event): Promise<Event[]> {
     const allEvents = await this.eventRepository.find({
